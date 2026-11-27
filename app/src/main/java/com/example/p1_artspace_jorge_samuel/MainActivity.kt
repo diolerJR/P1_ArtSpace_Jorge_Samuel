@@ -1,8 +1,8 @@
 /*
- * Participantes del grupo:
- * - Jorge Garre
- * - Samuel Parra
- * Proyecto: P1_ArtSpace_Jorge_Samuel
+- Participantes del grupo:
+- - Jorge Garre
+- - Samuel Parra
+- Proyecto: P1_ArtSpace_Jorge_Samuel
  */
 
 package com.example.p1_artspace_jorge_samuel
@@ -120,15 +120,14 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GaleriaFotosApp() {
-    // Sustituye los recursos R.drawable.foto_X por tus 6 (o más) imágenes en res/drawable
     val fotos = remember {
         listOf(
-            FotoGaleria(android.R.drawable.ic_menu_gallery, "Amanecer en la ciudad", 2021),
-            FotoGaleria(android.R.drawable.ic_menu_camera, "Reflejos del puerto", 2022),
-            FotoGaleria(android.R.drawable.ic_menu_compass, "Sendero de montaña", 2023),
-            FotoGaleria(android.R.drawable.ic_menu_mapmode, "Plaza histórica", 2020),
-            FotoGaleria(android.R.drawable.ic_menu_myplaces, "Luz de otoño", 2024),
-            FotoGaleria(android.R.drawable.ic_menu_view, "Horizonte marino", 2025)
+            FotoGaleria(R.drawable.descarga, "Amanecer en la ciudad", 2021),
+            FotoGaleria(R.drawable.dino, "Reflejos del puerto", 2022),
+            FotoGaleria(R.drawable.estudiar, "Sendero de montaña", 2023),
+            FotoGaleria(R.drawable.memes, "Plaza histórica", 2020),
+            FotoGaleria(R.drawable.owenhais123, "Luz de otoño", 2024),
+            FotoGaleria(R.drawable.sofrimento, "Horizonte marino", 2025)
         )
     }
 
@@ -151,7 +150,7 @@ fun GaleriaFotosApp() {
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val isTablet = screenWidthDp >= 600
     val maxContentWidth = if (isTablet) 720.dp else 480.dp
-    val imageHeight = if (isTablet) 420.dp else 280.dp
+    val imageHeight = if (isTablet) 420.dp else 350.dp
     val outerPadding = if (isTablet) 28.dp else 16.dp
 
     val scrollState = rememberScrollState()
@@ -216,7 +215,7 @@ fun GaleriaFotosApp() {
                 Image(
                     painter = painterResource(id = fotoActual.imageRes),
                     contentDescription = "${fotoActual.titulo} (${fotoActual.anio})",
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(4.dp))
@@ -285,15 +284,24 @@ fun GaleriaFotosApp() {
                         BotonGaleria("Última", irUltima)
                     }
                 } else {
-                    FlowRow(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        BotonGaleria("Primera", irPrimera)
-                        BotonGaleria("Anterior", irAnterior)
-                        BotonGaleria("Siguiente", irSiguiente)
-                        BotonGaleria("Última", irUltima)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            BotonGaleria("Primera", irPrimera, Modifier.weight(1f))
+                            BotonGaleria("Anterior", irAnterior, Modifier.weight(1f))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            BotonGaleria("Siguiente", irSiguiente, Modifier.weight(1f))
+                            BotonGaleria("Última", irUltima, Modifier.weight(1f))
+                        }
                     }
                 }
             }
@@ -304,10 +312,12 @@ fun GaleriaFotosApp() {
 @Composable
 private fun BotonGaleria(
     texto: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Button(
         onClick = onClick,
+        modifier = modifier,
         shape = RoundedCornerShape(8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
