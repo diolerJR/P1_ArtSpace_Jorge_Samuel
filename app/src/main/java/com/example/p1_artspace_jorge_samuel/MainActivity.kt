@@ -1,8 +1,8 @@
 /*
-- Participantes del grupo:
-- - Jorge Garre
-- - Samuel Parra
-- Proyecto: P1_ArtSpace_Jorge_Samuel
+ * Participantes del grupo:
+ * - Jorge Garre
+ * - Samuel Parra
+ * Proyecto: P1_ArtSpace_Jorge_Samuel
  */
 
 package com.example.p1_artspace_jorge_samuel
@@ -20,8 +20,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -117,17 +116,17 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GaleriaFotosApp() {
+    // Imágenes incorporadas en res/drawable desde "fotos moviles"
     val fotos = remember {
         listOf(
-            FotoGaleria(R.drawable.descarga, "Amanecer en la ciudad", 2021),
-            FotoGaleria(R.drawable.dino, "Reflejos del puerto", 2022),
-            FotoGaleria(R.drawable.estudiar, "Sendero de montaña", 2023),
-            FotoGaleria(R.drawable.memes, "Plaza histórica", 2020),
-            FotoGaleria(R.drawable.owenhais123, "Luz de otoño", 2024),
-            FotoGaleria(R.drawable.sofrimento, "Horizonte marino", 2025)
+            FotoGaleria(R.drawable.calajo, "Calajo, el gato elegante", 2021),
+            FotoGaleria(R.drawable.hamsterhappy, "Hamster arcoíris", 2022),
+            FotoGaleria(R.drawable.patricio, "Patricio soñador", 2023),
+            FotoGaleria(R.drawable.placton, "Plankton melancólico", 2020),
+            FotoGaleria(R.drawable.po, "El guerrero drogón", 2024),
+            FotoGaleria(R.drawable.reyjulien, "Mauricio no se mueve", 2025)
         )
     }
 
@@ -147,11 +146,21 @@ fun GaleriaFotosApp() {
     }
 
     // Adaptación móvil / tablet según ancho de pantalla
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val isTablet = screenWidthDp >= 600
+    val configuration = LocalConfiguration.current
+    val isTablet = configuration.screenWidthDp >= 600
     val maxContentWidth = if (isTablet) 720.dp else 480.dp
-    val imageHeight = if (isTablet) 420.dp else 350.dp
+    val imageHeight = if (isTablet) 420.dp else 380.dp
     val outerPadding = if (isTablet) 28.dp else 16.dp
+    val imagePadding = if (isTablet) 12.dp else 8.dp
+
+    // En móvil la imagen queda centrada en el área disponible sobre los botones
+    val espacioSuperior = if (isTablet) {
+        0.dp
+    } else {
+        ((configuration.screenHeightDp - 110f - imageHeight.value) / 2f - 78f)
+            .coerceAtLeast(0f).dp
+    }
+    val espacioInferior = if (isTablet) 20.dp else 32.dp
 
     val scrollState = rememberScrollState()
 
@@ -159,150 +168,147 @@ fun GaleriaFotosApp() {
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(scrollState)
             .padding(outerPadding),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = maxContentWidth),
+                .weight(1f)
+                .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 1. Barra de título
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(top = 8.dp)
-            ) {
-                Text(
-                    text = "GALERIA Jorge y Samuel",
-                    style = if (isTablet) {
-                        MaterialTheme.typography.headlineMedium
-                    } else {
-                        MaterialTheme.typography.titleLarge
-                    },
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                )
-                HorizontalDivider(
-                    thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // 2. Galería fotográfica
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(imageHeight)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(
-                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
-                        shape = RoundedCornerShape(8.dp)
-                    )
-                    .padding(12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = fotoActual.imageRes),
-                    contentDescription = "${fotoActual.titulo} (${fotoActual.anio})",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(4.dp))
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // 3. Título de la foto y 4. numero de imagen
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(
-                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
-                        shape = RoundedCornerShape(8.dp)
-                    )
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .widthIn(max = maxContentWidth),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = "${fotoActual.titulo} (${fotoActual.anio})",
-                    style = if (isTablet) {
-                        MaterialTheme.typography.headlineSmall
-                    } else {
-                        MaterialTheme.typography.titleMedium
-                    },
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "Imagen ${indiceActual + 1}/$totalFotos",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // 5. Botones: Primera, Anterior, Siguiente, Última
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(
-                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
-                        shape = RoundedCornerShape(8.dp)
+                // 1. Barra de título
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(top = 8.dp)
+                ) {
+                    Text(
+                        text = "GALERIA Jorge y Samuel",
+                        style = if (isTablet) {
+                            MaterialTheme.typography.headlineMedium
+                        } else {
+                            MaterialTheme.typography.titleLarge
+                        },
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
                     )
-                    .padding(12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isTablet) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        BotonGaleria("Primera", irPrimera)
-                        BotonGaleria("Anterior", irAnterior)
-                        BotonGaleria("Siguiente", irSiguiente)
-                        BotonGaleria("Última", irUltima)
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            BotonGaleria("Primera", irPrimera, Modifier.weight(1f))
-                            BotonGaleria("Anterior", irAnterior, Modifier.weight(1f))
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            BotonGaleria("Siguiente", irSiguiente, Modifier.weight(1f))
-                            BotonGaleria("Última", irUltima, Modifier.weight(1f))
-                        }
-                    }
+                    HorizontalDivider(
+                        thickness = 2.dp,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(espacioSuperior))
+
+                // 2. Galería fotográfica
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(imageHeight)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(imagePadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = fotoActual.imageRes),
+                        contentDescription = "${fotoActual.titulo} (${fotoActual.anio})",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(4.dp))
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(espacioInferior))
+
+                // 3. Título de la foto y 4. numero de imagen
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "${fotoActual.titulo} (${fotoActual.anio})",
+                        style = if (isTablet) {
+                            MaterialTheme.typography.headlineSmall
+                        } else {
+                            MaterialTheme.typography.titleMedium
+                        },
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Imagen ${indiceActual + 1}/$totalFotos",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+
+        // 5. Botones fijos en la parte inferior de la pantalla
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = maxContentWidth)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(8.dp)
+                )
+                .padding(12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isTablet) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BotonGaleria("Primera", irPrimera)
+                    BotonGaleria("Anterior", irAnterior)
+                    BotonGaleria("Siguiente", irSiguiente)
+                    BotonGaleria("Última", irUltima)
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BotonGaleria("Primera", irPrimera, Modifier.weight(1f), compact = true)
+                    BotonGaleria("Anterior", irAnterior, Modifier.weight(1f), compact = true)
+                    BotonGaleria("Siguiente", irSiguiente, Modifier.weight(1f), compact = true)
+                    BotonGaleria("Última", irUltima, Modifier.weight(1f), compact = true)
                 }
             }
         }
@@ -313,12 +319,18 @@ fun GaleriaFotosApp() {
 private fun BotonGaleria(
     texto: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     Button(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
+        contentPadding = if (compact) {
+            PaddingValues(horizontal = 4.dp, vertical = 10.dp)
+        } else {
+            ButtonDefaults.ContentPadding
+        },
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -326,7 +338,11 @@ private fun BotonGaleria(
     ) {
         Text(
             text = texto,
-            style = MaterialTheme.typography.labelLarge,
+            style = if (compact) {
+                MaterialTheme.typography.labelSmall
+            } else {
+                MaterialTheme.typography.labelLarge
+            },
             maxLines = 1
         )
     }
