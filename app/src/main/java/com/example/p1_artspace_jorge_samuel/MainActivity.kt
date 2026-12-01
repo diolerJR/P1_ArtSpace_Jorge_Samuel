@@ -1,8 +1,8 @@
 /*
- * Participantes del grupo:
- * - Jorge Garre
- * - Samuel Parra
- * Proyecto: P1_ArtSpace_Jorge_Samuel
+- Participantes del grupo:
+- - Jorge Garre
+- - Samuel Parra
+- Proyecto: P1_ArtSpace_Jorge_Samuel
  */
 
 package com.example.p1_artspace_jorge_samuel
@@ -26,8 +26,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,20 +119,19 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun GaleriaFotosApp() {
-    // Imágenes incorporadas en res/drawable desde "fotos moviles"
     val fotos = remember {
         listOf(
-            FotoGaleria(R.drawable.calajo, "Calajo, el gato elegante", 2021),
-            FotoGaleria(R.drawable.hamsterhappy, "Hamster arcoíris", 2022),
-            FotoGaleria(R.drawable.patricio, "Patricio soñador", 2023),
-            FotoGaleria(R.drawable.placton, "Plankton melancólico", 2020),
-            FotoGaleria(R.drawable.po, "El guerrero drogón", 2024),
-            FotoGaleria(R.drawable.reyjulien, "Mauricio no se mueve", 2025)
+            FotoGaleria(R.drawable.kioto, "Recuerdos de Kioto", 2021),
+            FotoGaleria(R.drawable.maldivas, "Aguas Cristalinas", 2022),
+            FotoGaleria(R.drawable.dolomitas, "Italia", 2023),
+            FotoGaleria(R.drawable.grancanon, "Amanecer en el Gran Cañón", 2020),
+            FotoGaleria(R.drawable.santorini, "Santorini", 2024),
+            FotoGaleria(R.drawable.aurora, "Auroras Boreales", 2025)
         )
     }
 
     // 1. Cuando inicie la aplicación saldrá la primera imagen (índice 0)
-    var indiceActual by remember { mutableIntStateOf(0) }
+    var indiceActual by rememberSaveable { mutableIntStateOf(0) }
     val totalFotos = fotos.size
     val fotoActual = fotos[indiceActual]
 
@@ -168,6 +168,7 @@ fun GaleriaFotosApp() {
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(outerPadding),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -192,7 +193,7 @@ fun GaleriaFotosApp() {
                         .padding(top = 8.dp)
                 ) {
                     Text(
-                        text = "GALERIA Jorge y Samuel",
+                        text = "Galería Jorge y Samuel",
                         style = if (isTablet) {
                             MaterialTheme.typography.headlineMedium
                         } else {
@@ -239,7 +240,7 @@ fun GaleriaFotosApp() {
 
                 Spacer(modifier = Modifier.height(espacioInferior))
 
-                // 3. Título de la foto y 4. numero de imagen
+                // 3. Título de la foto y 4. Número de imagen
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
